@@ -24,7 +24,16 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract project
-        run: unzip -q iOS_HomeScreen_v1.zip
+        run: |
+          unzip -q iOS_HomeScreen_v1.zip
+          echo "=== Files after extraction ==="
+          find . -maxdepth 3 -type f | head -100
+
+      - name: Find project
+        run: |
+          PROJECT_DIR=$(find . -name settings.gradle -o -name settings.gradle.kts | head -1 | xargs dirname)
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          echo "Project found at: $PROJECT_DIR"
 
       - name: Setup Gradle
         run: |
@@ -33,8 +42,13 @@ jobs:
           echo "$PWD/gradle-8.10.2/bin" >> $GITHUB_PATH
 
       - name: Build APK
-        run: gradle -p iOS_HomeScreen_v1 assembleDebug
+        run: gradle -p "$PROJECT_DIR" assembleDebug
 
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: iOS-HomeScreen-v1-APK
+          path: "**/build/outputs/apk/debug/*.apk"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
